@@ -280,7 +280,7 @@ if(!isWall(S.px,S.py+vy))S.py+=vy;
 S.bob=(S.bob+dt*7)%6.283}
 S.tm+=dt;
 if(S.fireCd>0)S.fireCd-=dt;
-if(S.inv>0)S.inv-=dt;
+if(S.inv>0){S.inv-=dt;if(S.inv<0)S.inv=0}
 if(S.msgT>0)S.msgT-=dt;
 if(S.pois>0){S.pois-=dt;S.poT-=dt;
 if(S.poT<=0){S.poT=0.5;S.hp-=1;
@@ -303,7 +303,7 @@ var alive=0;
 for(i=0;i<S.enemies.length;i++){var e=S.enemies[i];if(e.dead)continue;alive++;
 e.anim+=dt*4;
 var d=Math.sqrt(dist2(e.x,e.y,S.px,S.py));
-if(d<e.r+0.45){if(!S.inv)hurt(e,e.pump?e.dmg:(e.boss?25:e.dmg));continue}
+if(d<e.r+0.45){if(S.inv<=0)hurt(e,e.pump?e.dmg:(e.boss?25:e.dmg));continue}
 if(d>0.55){var cx=Math.floor(e.x),cy=Math.floor(e.y),tx=e.x,ty=e.y;
 if(DIST[cy]&&DIST[cy][cx]<999){var bdn=DIST[cy][cx],bx=cx,by=cy,ds=[[1,0],[-1,0],[0,1],[0,-1]];
 for(var k=0;k<4;k++){var nx=cx+ds[k][0],ny=cy+ds[k][1];
@@ -330,7 +330,7 @@ e.gcd=2.2+Math.random()}}}
 for(i=S.blt.length-1;i>=0;i--){var bl=S.blt[i];
 bl.x+=bl.vx*dt;bl.y+=bl.vy*dt;
 if(isWall(bl.x,bl.y)){S.blt.splice(i,1);continue}
-if(!S.inv&&dist2(bl.x,bl.y,S.px,S.py)<0.16){hurt({boss:false},bl.dmg||5);S.blt.splice(i,1)}}
+if(S.inv<=0&&dist2(bl.x,bl.y,S.px,S.py)<0.16){hurt({boss:false},bl.dmg||5);S.blt.splice(i,1)}}
 for(i=S.rk.length-1;i>=0;i--){var rk=S.rk[i];
 rk.x+=rk.vx*dt;rk.y+=rk.vy*dt;
 if(isWall(rk.x,rk.y)){S.rk.splice(i,1);continue}
@@ -358,6 +358,7 @@ else if(a=="wak74")S.gun="ak74";
 else if(a=="wbaz")S.gun="baz";
 else if(a=="p1"){S.mode="1";S.pcur=0;askName(0);freshStart();S.intro={t:0,sc:0};S.scr="intro"}
 else if(a=="p2"){S.mode="2";S.pcur=0;askName(0);askName(1);freshStart();S.intro={t:0,sc:0};S.scr="intro"}
+else if(a=="gopass"){S.scr="pass"}
 else if(a=="pass"){S.pcur=1;freshStart();S.scr="game"}
 else if(a=="cont"){if(loadGame()){startRun();S.scr="game"}}
 else if(a=="skip"||a=="startfight"||a=="skipintro"){S.scr="game";goFS()}
@@ -749,7 +750,7 @@ ctx.fillText(S.pn[S.pcur]+"   "+T("wave")+" "+S.wave+"   KILLS "+S.kills,W/2,H*0
 ctx.fillStyle="#fde047";ctx.font="15px sans-serif";
 ctx.fillText("→ "+T("lb"),W/2,H*0.42);
 if(S.mode=="2"&&S.pcur==0)
-btn(W/2-150,H*0.5,300,50,T("pass"),"skipintro");
+btn(W/2-150,H*0.5,300,50,T("pass"),"gopass");
 btn(W/2-170,H-70,160,50,T("again"),"again");
 btn(W/2+10,H-70,160,50,T("menu"),"menu");ctx.textAlign="left"}
 function drawEpilog(){BTN=[];
